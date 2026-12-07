@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Play, Pause, Volume2, Sparkles, Sliders, CheckCircle2, RotateCcw, Loader, Headphones } from 'lucide-react';
-import { createDenoiseFilterNodes, processAudioOffline } from '../services/audioDenoiseService';
+import { Play, Pause, Volume2, Sparkles, Sliders, CheckCircle2, RotateCcw, Loader, Headphones, Download } from 'lucide-react';
+import { createDenoiseFilterNodes, processAudioOffline, processAudioToMp3 } from '../services/audioDenoiseService';
 
 const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
     const [isPlaying, setIsPlaying] = useState(false);
@@ -8,6 +8,7 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
     const [duration, setDuration] = useState(0);
     const [isDenoiseActive, setIsDenoiseActive] = useState(true); // 預設開啟降噪
     const [isRendering, setIsRendering] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
 
     // 降噪強度配置
     const [denoiseLevel, setDenoiseLevel] = useState('classroom'); // 'mild', 'classroom', 'strong'
@@ -158,6 +159,27 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
         }
     };
 
+    const handleDownloadDenoised = async () => {
+        if (!file || isDownloading) return;
+
+        setIsDownloading(true);
+        try {
+            const cleanMp3File = await processAudioToMp3(file, getFilterOptions(denoiseLevel));
+            const downloadUrl = URL.createObjectURL(cleanMp3File);
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = cleanMp3File.name;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        } catch (err) {
+            console.error("Denoised audio export error:", err);
+        } finally {
+            setIsDownloading(false);
+        }
+    };
+
     return (
         <div className="bg-gray-900/95 p-3.5 sm:p-4 rounded-lg border border-purple-500/30 shadow-2xl flex flex-col gap-3.5 animate-fade-in">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 pb-2.5 border-b border-gray-800">
@@ -265,11 +287,20 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
                     </div>
                 </div>
 
+                <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2">
+                <button
+                    disabled={isRendering || isAnalyzing || isDownloading}
+                    onClick={handleDownloadDenoised}
+                    className="px-4 py-1.5 rounded-md bg-purple-950/60 hover:bg-purple-900/70 border border-purple-500/40 text-purple-200 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                    {isDownloading ? <Loader className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                    <span>{isDownloading ? "正在處理音檔..." : "下載降噪音檔 MP3"}</span>
+                </button>
                 {/* 確認清晰，送交 AI */}
                 <button
-                    disabled={isRendering || isAnalyzing}
+                    disabled={isRendering || isAnalyzing || isDownloading}
                     onClick={handleConfirmAndProcess}
-                    className="w-full sm:w-auto px-4 py-1.5 rounded-md bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
+                    className="px-4 py-1.5 rounded-md bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
                 >
                     {isRendering || isAnalyzing ? (
                         <>
@@ -283,6 +314,7 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
                         </>
                     )}
                 </button>
+                </div>
             </div>
         </div>
     );

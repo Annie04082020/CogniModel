@@ -1,3 +1,5 @@
+import lamejs from 'lamejs';
+
 // audioDenoiseService.js - Web Audio API 降噪、人聲增強與離線音訊渲染
 
 // 將 AudioBuffer 編碼為標準 16-bit PCM WAV Blob
@@ -151,4 +153,53 @@ export const processAudioOffline = async (audioFile, options = {}) => {
     const wavBlob = audioBufferToWav(renderedBuffer);
     const cleanFileName = `denoised_${audioFile.name.replace(/\.[^/.]+$/, "")}.wav`;
     return new File([wavBlob], cleanFileName, { type: 'audio/wav' });
+};
+
+
+// Encode a rendered AudioBuffer as a 128 kbps MP3 file.
+export const processAudioToMp3 = async (audioFile, options = {}) => {
+    const arrayBuffer = await audioFile.arrayBuffer();
+    const tempAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let audioBuffer;
+    try {
+        audioBuffer = await tempAudioCtx.decodeAudioData(arrayBuffer);
+    } finally {
+        await tempAudioCtx.close();
+    }
+
+    const offlineCtx = new OfflineAudioContext(audioBuffer.numberOfChannels, audioBuffer.length, audioBuffer.sampleRate);
+    const source = offlineCtx.createBufferSource();
+    source.buffer = audioBuffer;
+    const { inputNode, outputNode } = createDenoiseFilterNodes(offlineCtx, options);
+    source.connect(inputNode);
+    outputNode.connect(offlineCtx.destination);
+    source.start(0);
+    const renderedBuffer = await offlineCtx.startRendering();
+
+    const encoder = new lamejs.Mp3Encoder(renderedBuffer.numberOfChannels, renderedBuffer.sampleRate, 128);
+    const chunkSize = 1152;
+    const pcmChannels = Array.from({ length: renderedBuffer.numberOfChannels }, (_, channelIndex) => {
+        const samples = renderedBuffer.getChannelData(channelIndex);
+        const pcm = new Int16Array(samples.length);
+        for (let i = 0; i < samples.length; i += 1) {
+            const sample = Math.max(-1, Math.min(1, samples[i]));
+            pcm[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+        }
+        return pcm;
+    });
+
+    const mp3Chunks = [];
+    for (let offset = 0; offset < pcmChannels[0].length; offset += chunkSize) {
+        const left = pcmChannels[0].subarray(offset, offset + chunkSize);
+        const encoded = renderedBuffer.numberOfChannels > 1
+            ? encoder.encodeBuffer(left, pcmChannels[1].subarray(offset, offset + chunkSize))
+            : encoder.encodeBuffer(left);
+        if (encoded.length) mp3Chunks.push(encoded);
+    }
+    const finalChunk = encoder.flush();
+    if (finalChunk.length) mp3Chunks.push(finalChunk);
+
+    const blob = new Blob(mp3Chunks, { type: 'audio/mpeg' });
+    const name = `denoised_${audioFile.name.replace(/\.[^/.]+$/, '')}.mp3`;
+    return new File([blob], name, { type: 'audio/mpeg' });
 };
