@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import { set as setIDB, get as getIDB } from 'idb-keyval';
 import {
@@ -103,9 +103,9 @@ const ImportMode = ({ onDeckUpdate }) => {
 
         window.addEventListener('paste', handleGlobalPaste);
         return () => window.removeEventListener('paste', handleGlobalPaste);
-    }, []);
+    }, [fetchStoredDecks]);
 
-    const fetchStoredDecks = async () => {
+    const fetchStoredDecks = useCallback(async () => {
         try {
             const customCards = (await getIDB('custom_cards')) || [];
             const deletedDecks = (await getIDB('deleted_decks')) || [];
@@ -154,7 +154,7 @@ const ImportMode = ({ onDeckUpdate }) => {
             setStoredDecks([]);
             setCategoryMode('new');
         }
-    };
+    }, [selectedExistingDeck]);
 
     const handleSaveApiKey = () => {
         setGeminiApiKey(apiKey);

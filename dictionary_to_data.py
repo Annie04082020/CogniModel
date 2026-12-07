@@ -3,10 +3,11 @@ import fitz  # PyMuPDF
 import json
 import re
 
-# Configuration
-PDF_DIR = r"d:\ReviewCardMaker\dictionary"
-OUTPUT_DIR = r"d:\ReviewCardMaker\docs\src\data"
-IMAGES_DIR = r"d:\ReviewCardMaker\docs\public\dictionary_images"
+# Configuration (resolve paths from this script so the repository can be renamed/moved)
+REPO_DIR = os.path.dirname(os.path.abspath(__file__))
+PDF_DIR = os.path.join(REPO_DIR, "dictionary")
+OUTPUT_DIR = os.path.join(REPO_DIR, "docs", "src", "data")
+IMAGES_DIR = os.path.join(REPO_DIR, "docs", "public", "dictionary_images")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "dictionary.json")
 
 def extract_text_from_pdfs():

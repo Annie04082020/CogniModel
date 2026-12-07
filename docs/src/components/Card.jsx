@@ -2,8 +2,17 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Lightbulb, Compass, RotateCw, Youtube, ExternalLink } from 'lucide-react';
 
+const MissingImage = ({ label = '圖片無法載入' }) => (
+    <div className="w-full h-full min-h-40 flex flex-col items-center justify-center gap-2 bg-gray-900 text-gray-400 p-4 text-center" role="img" aria-label={label}>
+        <Compass className="w-8 h-8 text-gray-600" />
+        <span className="text-sm font-semibold">{label}</span>
+        <span className="text-xs text-gray-500">請確認圖片已放在網站圖庫中</span>
+    </div>
+);
+
 const Card = ({ card, isFlipped: externalIsFlipped, onFlip }) => {
     const [internalIsFlipped, setInternalIsFlipped] = useState(false);
+    const [imageFailed, setImageFailed] = useState(false);
 
     // Determine if controlled or uncontrolled
     const isControlled = externalIsFlipped !== undefined;
@@ -48,11 +57,14 @@ const Card = ({ card, isFlipped: externalIsFlipped, onFlip }) => {
                         <>
                             {/* 圖片/縮圖版面 */}
                             <div className="w-full h-2/3 md:w-2/3 md:h-full bg-black flex items-center justify-center relative group">
-                                <img
-                                    src={card.imagePath}
-                                    alt="Card Content"
-                                    className="max-w-full max-h-full object-contain"
-                                />
+                                {imageFailed ? <MissingImage label="投影片圖片目前無法顯示" /> : (
+                                    <img
+                                        src={card.imagePath}
+                                        alt="Card Content"
+                                        onError={() => setImageFailed(true)}
+                                        className="max-w-full max-h-full object-contain"
+                                    />
+                                )}
                                 {card.videoUrl && (
                                     <a
                                         href={card.videoUrl}

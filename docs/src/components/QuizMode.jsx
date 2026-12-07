@@ -25,6 +25,7 @@ const QuizMode = ({ cards, allCards, topic, onExit }) => {
     // Detailed Session Tracking
     const [sessionHistory, setSessionHistory] = useState([]);
     const [quizDeck, setQuizDeck] = useState([]);
+    const handleAnswerRef = useRef(null);
 
     // Initialize Settings when cards change
     useEffect(() => {
@@ -125,7 +126,7 @@ const QuizMode = ({ cards, allCards, topic, onExit }) => {
             const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
             return () => clearTimeout(timer);
         } else if (gameState === 'playing' && timeLeft === 0) {
-            handleAnswer(null);
+            handleAnswerRef.current?.(null);
         }
     }, [timeLeft, gameState]);
 
@@ -194,6 +195,8 @@ const QuizMode = ({ cards, allCards, topic, onExit }) => {
         }
     };
 
+    handleAnswerRef.current = handleAnswer;
+
     const finishQuestion = (outcomeCorrect, points) => {
         if (outcomeCorrect) {
             setScore(score + points);
@@ -252,7 +255,7 @@ const QuizMode = ({ cards, allCards, topic, onExit }) => {
             localStorage.setItem('quiz_stats', JSON.stringify(stats));
             localStorage.setItem('last_session_details', JSON.stringify(sessionHistory));
         }
-    }, [gameState]);
+    }, [gameState, score, sessionHistory, topic]);
 
     if (gameState === 'menu') {
         return (
@@ -360,7 +363,7 @@ const QuizMode = ({ cards, allCards, topic, onExit }) => {
             <div className="flex-1 flex flex-col lg:flex-row gap-4 sm:gap-5 items-center justify-center w-full">
                 <div className="flex-1 w-full max-w-2xl aspect-video lg:h-[480px] bg-gray-900 rounded-lg overflow-hidden shadow-xl ring-1 ring-gray-700 relative group flex items-center justify-center p-3 sm:p-3.5">
                     {currentQuestion.imagePath ? (
-                        <img src={currentQuestion.imagePath} alt="Quiz Question" className="w-full h-full object-contain" />
+                        <img src={currentQuestion.imagePath} alt="Quiz Question" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement.classList.add('image-load-failed'); }} className="w-full h-full object-contain" />
                     ) : (
                         <div className="w-full h-full flex flex-col justify-between p-3 md:p-4 bg-gradient-to-br from-gray-900 via-gray-850 to-gray-900 rounded-md border border-gray-750">
                             <div>

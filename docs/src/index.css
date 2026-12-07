@@ -17,6 +17,14 @@ body {
   overflow: hidden; /* Prevent scrolling on the body */
 }
 
+.image-load-message {
+  display: none;
+}
+
+.image-load-failed .image-load-message {
+  display: flex;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

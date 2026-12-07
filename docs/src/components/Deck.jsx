@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Card from './Card'
 import { ChevronLeft, ChevronRight, Shuffle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -8,17 +8,17 @@ const Deck = ({ cards }) => {
     const [direction, setDirection] = useState(0)
     const [isFlipped, setIsFlipped] = useState(false)
 
-    const nextCard = () => {
+    const nextCard = useCallback(() => {
         setDirection(1)
         setIsFlipped(false)
         setCurrentIndex((prev) => (prev + 1) % cards.length)
-    }
+    }, [cards.length])
 
-    const prevCard = () => {
+    const prevCard = useCallback(() => {
         setDirection(-1)
         setIsFlipped(false)
         setCurrentIndex((prev) => (prev - 1 + cards.length) % cards.length)
-    }
+    }, [cards.length])
 
     const shuffleDeck = () => {
         const randomIndex = Math.floor(Math.random() * cards.length)
@@ -42,7 +42,7 @@ const Deck = ({ cards }) => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [cards.length]);
+    }, [cards.length, nextCard, prevCard]);
 
     const handleDragEnd = (event, info) => {
         // Threshold for swipe

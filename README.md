@@ -35,7 +35,6 @@
 ## 🚀 線上即時體驗
 
 🔗 **[https://annie04082020.github.io/CogniModel/](https://annie04082020.github.io/CogniModel/)**  
-*(亦可透過舊網址 `https://annie04082020.github.io/ReviewCardMaker/` 自動重定向訪問)*
 
 ---
 

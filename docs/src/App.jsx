@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { get as getIDB } from 'idb-keyval'
 import Deck from './components/Deck'
 import Sidebar from './components/Sidebar'
@@ -59,7 +59,7 @@ function App() {
     }, [])
 
     // Extract unique topics
-    const topics = [...new Set(cards.map(card => card.source))]
+    const topics = useMemo(() => [...new Set(cards.map(card => card.source))], [cards])
 
     useEffect(() => {
         if (currentTopic !== "All" && currentTopic !== "Mistakes" && topics.length > 0 && !topics.includes(currentTopic)) {
@@ -187,7 +187,7 @@ function App() {
     }
 
     return (
-        <div className="h-screen w-full bg-gray-900 text-white flex overflow-hidden">
+        <div className="h-[100dvh] min-h-0 w-full bg-gray-900 text-white flex overflow-hidden">
             <Sidebar
                 topics={topics}
                 currentTopic={currentTopic}
@@ -199,7 +199,7 @@ function App() {
             />
 
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col relative overflow-hidden bg-gray-900">
+            <div className="flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-gray-900">
                 {/* 行動裝置專屬優雅頂部導航列 (Mobile Header) */}
                 <header className="md:hidden sticky top-0 z-30 h-14 bg-gray-900/95 backdrop-blur-md border-b border-gray-800 px-3 flex items-center justify-between shrink-0 shadow-lg">
                     <div className="flex items-center gap-2.5">
@@ -230,9 +230,9 @@ function App() {
                     </button>
                 </header>
 
-                <div className="flex-1 relative overflow-hidden flex flex-col">
+                <main className="flex-1 min-w-0 min-h-0 relative overflow-hidden flex flex-col" aria-label={MODE_LABELS[currentMode] || '主要內容'}>
                     {renderContent()}
-                </div>
+                </main>
             </div>
         </div>
     )

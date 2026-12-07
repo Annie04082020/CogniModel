@@ -206,6 +206,7 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
     const [lightboxZoom, setLightboxZoom] = useState(1);
     const [playingVideoModal, setPlayingVideoModal] = useState(null);
     const fileInputRef = useRef(null);
+    const attachImageToCurrentChunkRef = useRef(null);
 
     // 載入自訂 glossary
     useEffect(() => {
@@ -375,7 +376,7 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
                         const reader = new FileReader();
                         reader.onload = async (evt) => {
                             const base64 = evt.target.result;
-                            await attachImageToCurrentChunk(base64);
+                            await attachImageToCurrentChunkRef.current?.(base64);
                         };
                         reader.readAsDataURL(blob);
                         break;
@@ -405,6 +406,7 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
             console.error("Failed to attach image to card", err);
         }
     };
+    attachImageToCurrentChunkRef.current = attachImageToCurrentChunk;
 
     // ================= 理工學伴 (CogniTutor) 問答狀態 =================
     const [tutorQuestion, setTutorQuestion] = useState('');
@@ -1140,8 +1142,13 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
                                         <img
                                             src={activeSlide.imagePath}
                                             alt={activeSlide.title || "PDF Slide"}
+                                            onError={(event) => {
+                                                event.currentTarget.style.display = 'none';
+                                                event.currentTarget.parentElement.classList.add('image-load-failed');
+                                            }}
                                             className="w-full h-full object-contain max-h-[360px] group-hover:scale-105 transition-transform duration-300"
                                         />
+                                        <div className="image-load-message pointer-events-none absolute inset-0 items-center justify-center text-sm font-semibold text-gray-400">投影片圖片無法載入</div>
                                         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-bold text-xs backdrop-blur-[2px]">
                                             <ZoomIn className="w-4 h-4 text-cyan-400" />
                                             <span>點擊全螢幕放大檢視細節</span>
@@ -1240,7 +1247,7 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
                                                     }`}
                                                     title={`第 ${slide.page || sIdx + 1} 頁: ${slide.title}`}
                                                 >
-                                                    <img src={slide.imagePath} alt="thumbnail" className="w-full h-full object-cover" />
+                                                    <img src={slide.imagePath} alt="thumbnail" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement.classList.add('image-load-failed'); }} className="w-full h-full object-cover" />
                                                 </div>
                                             ))}
                                         </div>
@@ -1305,9 +1312,14 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
                             <img
                                 src={lightboxImage.imagePath}
                                 alt="Full Slide"
+                                onError={(event) => {
+                                    event.currentTarget.style.display = 'none';
+                                    event.currentTarget.parentElement.classList.add('image-load-failed');
+                                }}
                                 style={{ transform: `scale(${lightboxZoom})`, transformOrigin: 'center center' }}
                                 className="max-h-[85vh] max-w-[90vw] object-contain transition-transform duration-200 select-none shadow-2xl rounded-lg"
                             />
+                            <div className="image-load-message pointer-events-none absolute inset-4 items-center justify-center text-base font-semibold text-gray-400">投影片圖片無法載入</div>
                         </div>
                     </div>
                 )}

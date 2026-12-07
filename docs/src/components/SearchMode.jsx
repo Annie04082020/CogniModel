@@ -229,7 +229,7 @@ const SearchMode = () => {
         })).sort(() => 0.5 - Math.random());
 
         return { leftItems, rightItems, total: selected.length };
-    }, [matchRound, allTerms]);
+    }, [allTerms]);
 
     // 處理連連看配對
     const handleMatchSelect = (type, item) => {

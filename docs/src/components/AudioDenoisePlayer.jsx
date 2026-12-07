@@ -88,7 +88,7 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
             if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
             ctx.close();
         };
-    }, [file]);
+    }, [file, denoiseLevel]);
 
     // 切換降噪開關
     const toggleDenoise = () => {
@@ -182,6 +182,21 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
 
     return (
         <div className="bg-gray-900/95 p-3.5 sm:p-4 rounded-lg border border-purple-500/30 shadow-2xl flex flex-col gap-3.5 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-purple-500/30 bg-purple-950/30 p-3">
+                <div className="min-w-0">
+                    <p className="text-sm font-bold text-white">音檔處理完成後可下載</p>
+                    <p className="text-xs text-gray-400 mt-0.5">使用目前選取的降噪等級，匯出 MP3 音檔</p>
+                </div>
+                <button
+                    type="button"
+                    disabled={isDownloading || isRendering}
+                    onClick={handleDownloadDenoised}
+                    className="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-md bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-wait"
+                >
+                    {isDownloading ? <Loader className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                    <span>{isDownloading ? "正在產生 MP3..." : "下載 MP3"}</span>
+                </button>
+            </div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 pb-2.5 border-b border-gray-800">
                 <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-md bg-purple-500/20 text-purple-300 flex items-center justify-center border border-purple-500/30">
@@ -287,18 +302,10 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
                     </div>
                 </div>
 
-                <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-2">
-                <button
-                    disabled={isRendering || isAnalyzing || isDownloading}
-                    onClick={handleDownloadDenoised}
-                    className="px-4 py-1.5 rounded-md bg-purple-950/60 hover:bg-purple-900/70 border border-purple-500/40 text-purple-200 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-                >
-                    {isDownloading ? <Loader className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                    <span>{isDownloading ? "正在處理音檔..." : "下載降噪音檔 MP3"}</span>
-                </button>
+                <div className="w-full sm:w-auto">
                 {/* 確認清晰，送交 AI */}
                 <button
-                    disabled={isRendering || isAnalyzing || isDownloading}
+                    disabled={isRendering || isAnalyzing}
                     onClick={handleConfirmAndProcess}
                     className="px-4 py-1.5 rounded-md bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
                 >
