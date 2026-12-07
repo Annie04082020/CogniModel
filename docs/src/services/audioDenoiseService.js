@@ -167,7 +167,12 @@ export const processAudioToMp3 = async (audioFile, options = {}) => {
         await tempAudioCtx.close();
     }
 
-    const offlineCtx = new OfflineAudioContext(audioBuffer.numberOfChannels, audioBuffer.length, audioBuffer.sampleRate);
+    const OfflineAudioContextCtor = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OfflineAudioContextCtor) {
+        throw new Error('此瀏覽器不支援離線音訊處理，請改用最新版 Chrome、Edge 或 Safari。');
+    }
+
+    const offlineCtx = new OfflineAudioContextCtor(audioBuffer.numberOfChannels, audioBuffer.length, audioBuffer.sampleRate);
     const source = offlineCtx.createBufferSource();
     source.buffer = audioBuffer;
     const { inputNode, outputNode } = createDenoiseFilterNodes(offlineCtx, options);

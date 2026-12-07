@@ -9,6 +9,9 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
     const [isDenoiseActive, setIsDenoiseActive] = useState(true); // 預設開啟降噪
     const [isRendering, setIsRendering] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
+    const [downloadMessage, setDownloadMessage] = useState('');
+    const [downloadUrl, setDownloadUrl] = useState('');
+    const [downloadFileName, setDownloadFileName] = useState('');
 
     // 降噪強度配置
     const [denoiseLevel, setDenoiseLevel] = useState('classroom'); // 'mild', 'classroom', 'strong'
@@ -163,18 +166,27 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
         if (!file || isDownloading) return;
 
         setIsDownloading(true);
+        setDownloadMessage('正在降噪並編碼 MP3，請稍候…');
+        setDownloadUrl('');
         try {
             const cleanMp3File = await processAudioToMp3(file, getFilterOptions(denoiseLevel));
+            if (!cleanMp3File.size) {
+                throw new Error('產生的 MP3 是空檔，請換一個音檔格式再試。');
+            }
             const downloadUrl = URL.createObjectURL(cleanMp3File);
+            setDownloadUrl(downloadUrl);
+            setDownloadFileName(cleanMp3File.name);
             const link = document.createElement('a');
             link.href = downloadUrl;
             link.download = cleanMp3File.name;
             document.body.appendChild(link);
             link.click();
             link.remove();
-            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 5 * 60 * 1000);
+            setDownloadMessage(`已準備好 ${cleanMp3File.name}。若沒有自動開始，請點下方「儲存 MP3」；檔案會存到瀏覽器的預設下載位置。`);
         } catch (err) {
             console.error("Denoised audio export error:", err);
+            setDownloadMessage(err.message || 'MP3 處理失敗，請確認音檔格式後再試。');
         } finally {
             setIsDownloading(false);
         }
@@ -197,6 +209,20 @@ const AudioDenoisePlayer = ({ file, onConfirmDenoised, isAnalyzing }) => {
                     <span>{isDownloading ? "正在產生 MP3..." : "下載 MP3"}</span>
                 </button>
             </div>
+            {downloadMessage && (
+                <div className={`rounded-md border px-3 py-2 text-xs ${downloadUrl ? 'border-emerald-500/30 bg-emerald-950/30 text-emerald-200' : isDownloading ? 'border-purple-500/30 bg-purple-950/20 text-purple-200' : 'border-rose-500/30 bg-rose-950/30 text-rose-200'}`} role="status" aria-live="polite">
+                    <p>{downloadMessage}</p>
+                    {downloadUrl && (
+                        <a
+                            href={downloadUrl}
+                            download={downloadFileName}
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500"
+                        >
+                            <Download className="h-3.5 w-3.5" /> 儲存 MP3
+                        </a>
+                    )}
+                </div>
+            )}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 pb-2.5 border-b border-gray-800">
                 <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-md bg-purple-500/20 text-purple-300 flex items-center justify-center border border-purple-500/30">
