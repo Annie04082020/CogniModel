@@ -119,7 +119,7 @@ function App() {
     const renderContent = () => {
         if (currentMode === 'understand') {
             return (
-                <div className="flex-grow flex items-center justify-center p-2 sm:p-3 relative w-full h-full overflow-hidden">
+                <div className="flex-grow min-w-0 min-h-0 flex items-center justify-center p-2 sm:p-3 relative w-full h-full overflow-hidden">
                     <UnderstandMode
                         key={currentTopic}
                         cards={filteredCards}
@@ -131,7 +131,7 @@ function App() {
         }
         if (currentMode === 'reader') {
             return (
-                <div className="flex-grow flex items-center justify-center p-1.5 sm:p-2 relative w-full h-full overflow-hidden">
+                <div className="flex-grow min-w-0 min-h-0 flex items-center justify-center p-1.5 sm:p-2 relative w-full h-full overflow-hidden">
                     <ReaderMode
                         key={currentTopic}
                         cards={filteredCards}
@@ -142,7 +142,7 @@ function App() {
         }
         if (currentMode === 'review') {
             return (
-                <div className="flex-grow flex items-center justify-center p-2 sm:p-3 relative w-full h-full overflow-hidden">
+                <div className="flex-grow min-w-0 min-h-0 flex items-center justify-center p-2 sm:p-3 relative w-full h-full overflow-hidden">
                     {filteredCards.length > 0 ? (
                         <Deck key={currentTopic} cards={filteredCards} />
                     ) : (
@@ -158,7 +158,7 @@ function App() {
         }
         if (currentMode === 'quiz') {
             return (
-                <div className="flex-grow flex items-center justify-center w-full h-full">
+                <div className="flex-grow min-w-0 min-h-0 flex items-center justify-center w-full h-full">
                     {filteredCards.length > 0 && validCards.length >= 4 ? (
                         <QuizMode cards={filteredCards} allCards={validCards} topic={currentTopic} />
                     ) : (

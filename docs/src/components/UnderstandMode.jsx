@@ -173,10 +173,10 @@ const UnderstandMode = ({ cards, topic, onExit, onOpenImport }) => {
     const currentBlindspot = mythBusters[currentBlindspotIdx];
 
     return (
-        <div className="w-full max-w-5xl h-full flex flex-col p-2 sm:p-3 md:p-4 overflow-y-auto custom-scrollbar">
+        <div className="w-full min-w-0 max-w-5xl h-full flex flex-col p-2 sm:p-3 md:p-4 overflow-y-auto custom-scrollbar">
             {/* 頂部心智推演標題列 */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 sm:gap-2.5 mb-3 bg-gray-900/80 p-2.5 sm:p-3 rounded-lg border border-gray-800">
-                <div>
+            <div className="flex flex-col items-start gap-3 mb-3 bg-gray-900/80 p-2.5 sm:p-3 rounded-lg border border-gray-800">
+                <div className="w-full min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                         <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/20">
                             心智模型推演工作台
@@ -190,8 +190,8 @@ const UnderstandMode = ({ cards, topic, onExit, onOpenImport }) => {
                     </p>
                 </div>
 
-                {/* 模式切換按鈕 (行動端支援順暢橫向滑動) */}
-                <div className="flex items-center bg-gray-850 p-1 rounded-md border border-gray-800 overflow-x-auto no-scrollbar flex-nowrap w-full md:w-auto shrink-0">
+                {/* 模式切換按鈕可換行，避免和標題並排時超出內容區 */}
+                <div className="flex flex-wrap items-center gap-1 bg-gray-850 p-1 rounded-md border border-gray-800 w-full min-w-0">
                     {mechanismChains.length > 0 && (
                         <button
                             onClick={() => { setSubMode('chain'); setIsPerturbationApplied(false); }}

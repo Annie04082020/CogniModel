@@ -781,7 +781,7 @@ const ImportMode = ({ onDeckUpdate }) => {
     };
 
     return (
-        <div className="w-full max-w-5xl h-full flex flex-col p-4 overflow-y-auto custom-scrollbar">
+        <div className="w-full min-w-0 max-w-5xl h-full flex flex-col p-4 overflow-y-auto custom-scrollbar">
             {/* 頂部標題與 API Key 設定 */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
                 <div>

@@ -615,12 +615,12 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
     }
 
     return (
-        <div className="h-full w-full flex flex-col items-center p-2 sm:p-3 md:p-4 overflow-y-auto custom-scrollbar">
+        <div className="h-full w-full min-w-0 flex flex-col items-center p-2 sm:p-3 md:p-4 overflow-y-auto custom-scrollbar">
             <div className={`w-full ${layoutMode === 'split' ? 'max-w-7xl' : 'max-w-4xl'} space-y-3 animate-fade-in pb-16 transition-all duration-300`}>
 
                 {/* 頂部標題與閱讀控制條 */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2.5 border-b border-gray-800/80 pb-2.5 sm:pb-3">
-                    <div>
+                <div className="flex flex-col items-start gap-3 border-b border-gray-800/80 pb-3">
+                    <div className="w-full min-w-0">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 border border-indigo-500/40 font-mono tracking-wider">
                                 NTU Smart MHI All-English Guided Study
@@ -637,8 +637,8 @@ const ReaderMode = ({ cards = [], topic = 'All' }) => {
                         </p>
                     </div>
 
-                    {/* 工具列控制按鈕組 (行動裝置支援無縫橫向滑動) */}
-                    <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5 w-full md:w-auto flex-nowrap shrink-0">
+                    {/* 工具列可換行排列，避免標題與控制項互相擠壓 */}
+                    <div className="flex flex-wrap items-center gap-1.5 py-0.5 w-full min-w-0">
                         {/* 雙欄 / 單欄對照切換 */}
                         <button
                             onClick={() => setLayoutMode(layoutMode === 'split' ? 'focus' : 'split')}

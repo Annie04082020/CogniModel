@@ -413,12 +413,12 @@ const SearchMode = () => {
     };
 
     return (
-        <div className="h-full w-full flex flex-col items-center p-2.5 md:p-5 overflow-y-auto custom-scrollbar">
+        <div className="h-full w-full min-w-0 flex flex-col items-center p-2.5 md:p-5 overflow-y-auto custom-scrollbar">
             <div className="w-full max-w-5xl space-y-4 animate-fade-in pb-16">
 
                 {/* 頂部標題 */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 border-b border-gray-800 pb-3">
-                    <div>
+                <div className="flex flex-col items-start gap-3 border-b border-gray-800 pb-3">
+                    <div className="w-full min-w-0">
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-1.5">
                             <Cpu className="w-3.5 h-3.5" /> NTU Smart MHI 全英語跨域特化
                         </div>
@@ -431,7 +431,7 @@ const SearchMode = () => {
                     </div>
 
                     {/* 主次分頁切換按鈕 */}
-                    <div className="flex bg-gray-900 p-1 rounded-md border border-gray-800">
+                    <div className="flex flex-wrap gap-1 bg-gray-900 p-1 rounded-md border border-gray-800 w-full min-w-0">
                         <button
                             onClick={() => setSubTab('list')}
                             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
@@ -471,8 +471,8 @@ const SearchMode = () => {
                 {subTab === 'list' && (
                     <div className="space-y-4 animate-fade-in">
                         {/* 工具列與搜尋 */}
-                        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
-                            <div className="relative flex-1">
+                        <div className="flex flex-col items-stretch gap-2.5 min-w-0">
+                            <div className="relative w-full min-w-0">
                                 <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                                 <input
                                     type="text"
@@ -491,7 +491,7 @@ const SearchMode = () => {
                                 )}
                             </div>
 
-                            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar flex-nowrap w-full md:w-auto shrink-0 py-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full min-w-0 py-0.5">
                                 <button
                                     onClick={() => setIsGlanceMode(!isGlanceMode)}
                                     className={`px-3 py-1.5 sm:py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border shrink-0 whitespace-nowrap ${
