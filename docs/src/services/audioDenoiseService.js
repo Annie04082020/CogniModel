@@ -1,4 +1,4 @@
-import lamejs from 'lamejs';
+import lamejs from '../vendor/lamejs.min.js';
 
 // audioDenoiseService.js - Web Audio API 降噪、人聲增強與離線音訊渲染
 

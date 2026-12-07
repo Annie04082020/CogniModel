@@ -29,6 +29,7 @@
 
 ### 5. 🎙️ 課堂錄音 Web Audio DSP 即時降噪試聽台
 - 內建高通濾波（消除冷氣嗡嗡低頻）、低通濾波（濾除高頻嘯叫）、2.2kHz 人聲共振峰增益與動態壓縮器，支援 A/B 盲聽試聽，匯出純淨人聲音訊後再送轉譯。
+- MP3 編碼使用 [lamejs](https://github.com/zhuker/lamejs)，依 LGPL-3.0 授權，授權文字見 `docs/src/vendor/LAME-LICENSE.txt`。
 
 ---
 
