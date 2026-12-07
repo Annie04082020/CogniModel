@@ -78,33 +78,6 @@ const ImportMode = ({ onDeckUpdate }) => {
     // AI 提煉後的預覽與編輯資料
     const [extractedData, setExtractedData] = useState(null); // { deckName, summary, cards, logicPairs, mythBusters, scenarios, mechanismChains, socraticQuestions, videoId, videoUrl }
 
-    useEffect(() => {
-        setApiKey(getGeminiApiKey());
-        fetchStoredDecks();
-
-        // 監聽 Ctrl+V 剪貼簿截圖直接貼上
-        const handleGlobalPaste = (e) => {
-            const items = e.clipboardData?.items;
-            if (!items) return;
-            for (let i = 0; i < items.length; i++) {
-                if (items[i].type && items[i].type.startsWith('image/')) {
-                    const blob = items[i].getAsFile();
-                    if (blob) {
-                        setImageFile(blob);
-                        setImagePreview(URL.createObjectURL(blob));
-                        setActiveTab('image');
-                        setStatus("ideal");
-                        setStatusMsg("📸 已成功從剪貼簿捕捉截圖！可輸入補充說明後點擊「開始認知解構」。");
-                        break;
-                    }
-                }
-            }
-        };
-
-        window.addEventListener('paste', handleGlobalPaste);
-        return () => window.removeEventListener('paste', handleGlobalPaste);
-    }, [fetchStoredDecks]);
-
     const fetchStoredDecks = useCallback(async () => {
         try {
             const customCards = (await getIDB('custom_cards')) || [];
@@ -155,6 +128,33 @@ const ImportMode = ({ onDeckUpdate }) => {
             setCategoryMode('new');
         }
     }, [selectedExistingDeck]);
+
+    useEffect(() => {
+        setApiKey(getGeminiApiKey());
+        fetchStoredDecks();
+
+        // 監聽 Ctrl+V 剪貼簿截圖直接貼上
+        const handleGlobalPaste = (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type && items[i].type.startsWith('image/')) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        setImageFile(blob);
+                        setImagePreview(URL.createObjectURL(blob));
+                        setActiveTab('image');
+                        setStatus("ideal");
+                        setStatusMsg("📸 已成功從剪貼簿捕捉截圖！可輸入補充說明後點擊「開始認知解構」。");
+                        break;
+                    }
+                }
+            }
+        };
+
+        window.addEventListener('paste', handleGlobalPaste);
+        return () => window.removeEventListener('paste', handleGlobalPaste);
+    }, [fetchStoredDecks]);
 
     const handleSaveApiKey = () => {
         setGeminiApiKey(apiKey);
